@@ -124,4 +124,58 @@ func TestStaticHandler(t *testing.T){
 }
 
 
+func TestHeadDoesNotReturnBody(t *testing.T) {
+    root := t.TempDir()
+
+    if err := os.WriteFile(
+        filepath.Join(root, "index.html"),
+        []byte("<h1>Home</h1>"),
+        0644,
+    ); err != nil {
+        t.Fatal(err)
+    }
+
+    if err := os.WriteFile(
+        filepath.Join(root, "404.html"),
+        []byte("<h1>Not Found</h1>"),
+        0644,
+    ); err != nil {
+        t.Fatal(err)
+    }
+
+    handler, err := newStaticHandler(root)
+    if err != nil {
+        t.Fatal(err)
+    }
+
+    request := httptest.NewRequest(http.MethodHead, "/", nil)
+    recorder := httptest.NewRecorder()
+
+    handler.ServeHTTP(recorder, request)
+
+    if recorder.Code != http.StatusOK {
+        t.Fatalf("status = %d; want %d", recorder.Code, http.StatusOK)
+    }
+
+    if recorder.Body.Len() != 0 {
+        t.Errorf("HEAD response contained a body: %q", recorder.Body.String())
+    }
+}
+
+func contains(value, substring string) bool {
+    return len(value) >= len(substring) &&
+        (value == substring ||
+            len(substring) == 0 ||
+            findSubstring(value, substring))
+}
+
+func findSubstring(value, substring string) bool {
+    for i := 0; i+len(substring) <= len(value); i++ {
+        if value[i:i+len(substring)] == substring {
+            return true
+        }
+    }
+
+    return false
+}
 
