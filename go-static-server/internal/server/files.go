@@ -88,3 +88,12 @@ func (h *staticHandler) resolvePath(urlPath string) (string, error){
 
 // For a production file server, we would use a filesystem-opening strategy that enforces the root boundary, including symlink handling. 
 // We'll examine that separately rather than pretending a lexical path check solves every filesystem security problem.
+
+func readFile(filePath string) ([]byte, error){
+	return os.ReadFile(filePath)
+}
+// Why wrap os.ReadFile in another function?
+// For now, it gives us a clear boundary between HTTP handling and file access. Later, we can change this function to use streaming, 
+// file handles, or another filesystem abstraction without redesigning the handler.
+// You could also call os.ReadFile directly in ServeHTTP. The wrapper is a design choice, not a requirement.
+
