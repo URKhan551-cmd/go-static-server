@@ -54,3 +54,17 @@ _, _ = w.Write(data)
 
 
   
+func (h *staticHandler) WriteNotFound( w http.ResponseWriter, r *http.Request){
+  w.Header().Set("Content-Type", "text/html")
+  w.Header().Set("Content-Length", strconv.Itoa(len(h.notFound)))
+  w.Header().Set("X-Content-Type-Options", "nosniff")
+
+  w.WriteHeader(http.StatusNotFound)
+
+  if r.Method == http.MethodHead {
+    return
+  }
+
+  _, _ = w.Write(h.notFound)
+  
+}
