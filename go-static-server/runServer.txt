@@ -1,0 +1,32 @@
+first format all go's files
+
+gofmt -w .
+
+check my project 
+go vet ./...
+
+run my project
+go run 
+
+OPEN the TERMINAL
+
+call home page
+curl -i http://localhost:3001/
+
+Test the products page:
+curl -i http://localhost:3001/products
+
+Test the about page:
+curl -i http://localhost:3001/about.html
+
+Test a missing page:
+curl -i http://localhost:3001/does-not-exist
+
+Test a PNG image's headers:
+curl -I http://localhost:3001/forrest1.png
+
+Test an unsupported method:
+curl -i -X POST http://localhost:3001/
+
+i would get 405 mthod NOT ALLOWED for POST
+
