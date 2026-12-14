@@ -82,3 +82,9 @@ func (h *staticHandler) resolvePath(urlPath string) (string, error){
 
 // the distinction is important when we are working on cross platfprm software file system 
 
+// relativeRoot or filepath.rel has been calculating the relative path from root directory to the requested path or file.
+// if that hass ben seen outside of root dirctory ".."  prefix mean if its start from dots it means it is outside of root NOT GOOD.
+// THIS BLOCK ORDINARY DIRECTORY TRAVERSAL
+
+// For a production file server, we would use a filesystem-opening strategy that enforces the root boundary, including symlink handling. 
+// We'll examine that separately rather than pretending a lexical path check solves every filesystem security problem.
