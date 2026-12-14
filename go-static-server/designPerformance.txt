@@ -1,0 +1,87 @@
+Performance: understand what we are measuring
+Your original lesson uses:
+wrk -t2 -c5 -d5s http://localhost:3001
+
+The parameters mean:
+Parameter	Meaning
+-t2	Two benchmark threads
+-c5	Five concurrent connections
+-d5s	Run the benchmark for five seconds
+
+
+If wrk isn't installed in your environment:
+sudo apt update
+sudo apt install -y wrk
+
+Start your Go server in one terminal.
+
+In another terminal:
+wrk -t2 -c5 -d5s http://localhost:3001
+
+Then test a static asset:
+wrk -t2 -c5 -d5s http://localhost:3001/style.css
+
+Compare the results.
+
+Don't interpret requests per second as a complete measure of server performance. Also examine:
+- Latency.
+- Throughput.
+- Error counts.
+- CPU usage.
+- Memory consumption.
+- File size.
+- Number of concurrent clients.
+Why might os.ReadFile become a bottleneck?
+Our current implementation reads the entire file into memory:
+data, err := os.ReadFile(filePath)
+
+Suppose a file is 10 MB and 100 requests read it concurrently.
+
+In a simplified worst-case estimate, the request handlers could hold roughly 1 GB of file data in memory at once, excluding other allocations and runtime overhead.
+
+For small HTML and CSS files, this is often perfectly reasonable.
+
+For large files, streaming is generally a better design:
+file, err := os.Open(filePath)
+if err != nil {
+    // Handle error.
+    return
+}
+defer file.Close()
+
+_, err = io.Copy(w, file)
+if err != nil {
+    // Handle response write failure.
+    return
+}
+
+This avoids loading the entire file into a []byte before writing it.
+
+However, streaming introduces additional engineering considerations:
+- What happens if the client disconnects?
+- What happens if a disk read fails halfway through?
+- Have response headers already been committed?
+- How do we support range requests?
+- How do we avoid leaking file descriptors?
+We'll tackle these when we optimize the server.
+
+Node.js versus Go: the engineering differences
+Area	Your Node.js implementation	Our Go implementation
+HTTP server	http.createServer	http.Server
+Routing	Manual URL handling	http.ServeMux
+Request	request object	*http.Request
+Response	response object	http.ResponseWriter
+Filesystem	fs.readFile	os.ReadFile
+Path handling	path.join	filepath.Join
+MIME lookup	JavaScript object	Go map
+Error handling	Error-first callback	Explicit error return
+Concurrency	Event loop and asynchronous I/O	Goroutines and runtime scheduler
+Testing	Node test runner	testing and httptest
+Types	Dynamic	Static
+
+
+One particularly important distinction:
+
+In Node.js, fs.readFile uses an asynchronous callback API. In Go, os.ReadFile is synchronous from the caller's perspective, but the caller is normally a goroutine rather than the entire server.
+
+The two approaches can both serve concurrent requests, but they use different execution models.
