@@ -68,3 +68,23 @@ func (h *staticHandler) WriteNotFound( w http.ResponseWriter, r *http.Request){
   _, _ = w.Write(h.notFound)
   
 }
+
+
+// Operation	Responsibility
+// Header()	Access response headers
+// WriteHeader()	Set the HTTP status code
+// Write()	Write response body bytes
+
+// if errors.Is(err, fs.ErrNotExist) {
+// We want to distinguish a missing file from other filesystem failures.
+
+// For example:
+// Failure	Meaning
+// fs.ErrNotExist	Requested file doesn't exist
+// Permission error	Process cannot read the file
+// Other I/O error	Filesystem operation failed
+
+// A missing file should result in 404 Not Found.
+// A permission or unexpected I/O error should result in 500 Internal Server Error, not a misleading 404.
+
+// errors.Is is important because Go errors can wrap other errors. It can inspect an error chain to determine whether a particular underlying error is present.
